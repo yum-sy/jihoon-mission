@@ -1,5 +1,5 @@
 // 인터넷이 끊겨도 앱이 열리게: 새 파일을 먼저 받고, 안 되면 저장해 둔 것을 씀
-const C='app-v1';
+const C='app-v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','parent.html','app.js','style.css','icon.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
