@@ -13,11 +13,13 @@ body[data-s=아침]{--sky:#ffdc7a;--hill:#86cc66;--hill2:#63b257}
 body[data-s=저녁]{--sky:#ff9f74;--hill:#55996a;--hill2:#3f8058}
 body[data-s=잠자리]{--sky:#2b3778;--hill:#2c6b63;--hill2:#215650}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{--fr:#cfe6fb;background:var(--fr)}body[data-page=parent]{--fr:#f5f7fb}html:has(body[data-page=parent]){--fr:#f5f7fb}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{--tp:8px;--fr:#cfe6fb;background:var(--fr)}body[data-page=parent]{--fr:#f5f7fb}html:has(body[data-page=parent]){--fr:#f5f7fb}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{font:18px/1.4 Jua,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;color:var(--ink);background:var(--fr);-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid #2d6bff;outline-offset:2px}
-#app{display:grid;grid-template-columns:46fr 54fr;gap:10px;padding:8px;height:100%}#scene,#panel{border-radius:28px}#panel{background:#fff}
+#app{display:grid;grid-template-columns:46fr 54fr;gap:10px;padding:var(--tp) 8px 8px;height:100%}
+/* iPadOS가 표시줄 아래에 씌우는 흐림 효과: 단색 띠를 고정하고 내용은 그 아래에서 시작 */
+html.ios{--tp:32px}#tb{display:none}.ios #tb{display:block;position:fixed;z-index:10;top:0;left:0;right:0;height:var(--tp);background:var(--fr);pointer-events:none}body[data-page=parent] #tb,.pa~#tb{z-index:31;background:#f5f7fb}.ios .ov{padding-top:38px}.ios .ov .box{max-height:calc(100dvh - 58px)}.ios .pa{padding-top:36px}#scene,#panel{border-radius:28px}#panel{background:#fff}
 #scene{position:relative;overflow:hidden;background:var(--sky);transition:background .8s}
 #bg{position:absolute;inset:0;width:100%;height:100%}#bg path{transition:fill .8s}
 #scene{--dk:#7a5aa8;--m2:#8a68b5;--m1:#654392;--vl:#4b2f70;--vf:#8d62b8;--ve:#34204f;--rk:#36214f;--rk2:#a276cf;--w:#38a7e8;--g1:#6cc85c;--g2:#4fae4b}
@@ -134,6 +136,7 @@ const enOf=m=>m.en??(M0.some(x=>x.id===m.id&&x.name===m.name)?EN[m.id]:'')??'',
  RW={'자기 전 책 한 권 더':'One more bedtime book','주말 놀이 직접 고르기':'Pick a weekend activity','가고 싶은 곳 나들이':'A day trip','가족 파티':'Family party'},RN=t=>K(RW[t],t);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),wait=t=>new Promise(r=>setTimeout(r,t)),pick=a=>a[Math.random()*a.length|0];
 const KEY='jihoon-mission-v1',KID=document.body.dataset.page!=='parent';
+if(navigator.standalone){document.documentElement.classList.add('ios');const b=document.createElement('div');b.id='tb';document.body.append(b)}
 const fresh=()=>({v:1,missions:JSON.parse(JSON.stringify(M0)),over:{},days:{},rewards:[{n:3,t:'자기 전 책 한 권 더',got:0},{n:7,t:'주말 놀이 직접 고르기',got:0},{n:15,t:'가고 싶은 곳 나들이',got:0},{n:30,t:'가족 파티',got:0}],cfg:{cool:60,max:3,sfx:true}});
 let snap=null;let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!DB||!DB.missions)DB=fresh();snap=JSON.parse(JSON.stringify(DB));
 let saveBad=false;function save(quiet){stamp();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!saveBad){saveBad=true;toast('기록을 저장하지 못했어요. 부모님께 알려주세요.')}}if(!quiet)syncSoon()}
@@ -261,7 +264,7 @@ function dex(){const r={};Object.keys(DB.days).sort().forEach(k=>{const d=DB.day
  const L=PK.leg.slice(0,Math.floor(badges()/30)),a=Object.values(r).reverse(),n=a.filter(x=>x.s===x.c.length-1).length;const o=ov(`<div class="box" style="width:min(860px,100%)"><div class="hd"><h2>${K('My Pokédex · '+n,'내 도감 · 다 키운 친구 '+n)}</h2><button class="ib" data-x aria-label="닫기">✕</button></div><div class="dex">${L.map(i=>`<div style="background:#fff0b8">${im(i)}${PN(i)}<small>${K('Special friend','특별한 친구')}</small></div>`).join('')}${a.map(x=>{const f=x.s===x.c.length-1;return`<div class="${f||x.k===T?'':'zz'}">${im(x.c[x.s])}${PN(x.c[x.s])}<small>${f?'⭐'.repeat(x.c.length):x.k===T?K('Growing','키우는 중'):'💤 '+K('Sleeping','자는 중')}</small></div>`}).join('')}</div></div>`);o.onclick=e=>{if(e.target.closest('[data-x]')||e.target===o)o.remove()}}
 // ---------- 부모 모드
 function gate(){const a=3+(Math.random()*6|0),b=12+(Math.random()*7|0);const o=ov(`<div class="box" style="width:420px"><h2>${K('Grown-ups only','어른만 들어가요')}</h2><p>${a} × ${b} = ?</p><form><input inputmode="numeric" autocomplete="off" aria-label="정답" style="font-size:30px;width:150px;text-align:center;border:3px solid var(--line);border-radius:16px;padding:8px"><br><button class="big">${K('Enter','들어가기')}</button><button type="button" class="big sub">${K('Close','닫기')}</button></form></div>`);o.querySelector('input').focus();o.querySelector('form').onsubmit=e=>{e.preventDefault();if(+o.querySelector('input').value===a*b){o.remove();parent('today')}else o.querySelector('input').value=''};o.querySelector('.sub').onclick=()=>o.remove()}
-const VER=7;
+const VER=8;
 // 저장소에서 최신 번호를 확인하고, 새 파일이 사이트에 퍼질 때까지 기다렸다가 다시 연다 (기록은 그대로)
 let upd=false;
 const verIn=t=>+(t.match(/VER=(\d+);/)||t.match(/app-v(\d+)/)||[0,0])[1];
@@ -274,7 +277,7 @@ async function update(){if(upd)return;upd=true;const say=t=>{const m=$('#um');if
  }catch(e){say('지금은 확인할 수 없어요. 인터넷 연결을 확인해 주세요.')}upd=false}
 // 화면이 잘릴 때 원인을 찾기 위한 숫자
 function scr(){const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;width:env(safe-area-inset-bottom);height:env(safe-area-inset-top)';document.body.append(p);const a=p.offsetHeight,b=p.offsetWidth;p.remove();return`화면 ${innerWidth}×${innerHeight} · 기기 ${screen.width}×${screen.height} · 여백 ${a}/${b}`}
-let P,ptab;function parent(t){if(!P){P=document.createElement('div');P.className='pa';document.body.append(P)}ptab=t;const nav=[['today','오늘'],['cal','날짜·배지'],['ms','미션'],['rw','보상'],['set','설정·백업']];P.innerHTML=`<div><div class="hd"><h2>부모 모드</h2>${KID?'<button class="pr" data-a="close">아이 화면으로</button>':'<span id="sy"></span>'}</div><nav>${nav.map(n=>`<button data-a="tab" data-v="${n[0]}" class="${n[0]===t?'on':''}">${n[1]}</button>`).join('')}</nav><div id="pb"></div></div>`;PT[t]();hyd(P);syncUI();P.scrollTop=0}
+let P,ptab;function parent(t){if(!P){P=document.createElement('div');P.className='pa';document.body.prepend(P)}ptab=t;const nav=[['today','오늘'],['cal','날짜·배지'],['ms','미션'],['rw','보상'],['set','설정·백업']];P.innerHTML=`<div><div class="hd"><h2>부모 모드</h2>${KID?'<button class="pr" data-a="close">아이 화면으로</button>':'<span id="sy"></span>'}</div><nav>${nav.map(n=>`<button data-a="tab" data-v="${n[0]}" class="${n[0]===t?'on':''}">${n[1]}</button>`).join('')}</nav><div id="pb"></div></div>`;PT[t]();hyd(P);syncUI();P.scrollTop=0}
 const pb=h=>$('#pb').innerHTML=h,slotN=i=>i.slots.join('·');
 const PT={
 today(){const b=baseOf(T),bo=bonusOf(day,T).filter(i=>day.done[i.key]),c=calc(day,T),pi=day.partner?.[Math.min(c.stage,day.partner.length-1)];pb(`${KID?'':day.partner?`<div class="now">${im(pi)}<div><b>${esc(PK.n[pi])}</b><small>경험치 ${c.xp}</small><div class="bar"><i style="width:${c.hp?Math.min(100,c.xp/c.hp*100):0}%;background:#2d8cff"></i></div></div>${im(day.villain)}<div><b>악당 ${esc(PK.n[day.villain])}</b><small>${day.won?'물리쳤어요!':'체력 '+Math.max(0,c.hp-c.dmg)}</small><div class="bar"><i style="width:${c.hp&&!day.won?Math.max(0,100-c.dmg/c.hp*100):0}%;background:#f0434f"></i></div></div></div>`:'<p>오늘은 아직 아이패드에서 모험을 시작하지 않았어요.</p>'}${day.best?`<p>${esc(day.best.f)} 아이가 뽑은 오늘의 최고: ${esc(day.best.n)}</p>`:''}<p>${T} · <b>${KN[kindOf(T)]}</b> · 경험치 ${c.xp} · 악당 체력 ${Math.max(0,c.hp-c.dmg)}/${c.hp}${day.won?' · 배지 획득':''}</p><p>오늘 하루를 바꾸기: ${[['w','평일'],['h','공휴일'],['o','휴가·외출']].map(x=>`<button data-a="kind" data-v="${x[0]}" class="${kindOf(T)===x[0]?'on':''}">${x[1]}</button>`).join(' ')}</p><h3>오늘의 미션</h3>${b.concat(bo).map(i=>{const d=day.done[i.key],s=day.skip[i.key];return`<div class="ln" style="${s?'opacity:.55':''}"><span>${esc(i.m.icon)} ${esc(i.m.name)}<small>${esc(slotN(i))} · ${i.xp}점${i.base?'':' · 보너스'}${d?' · 완료 '+new Date(d.t).toTimeString().slice(0,5):''}${s?' · 오늘은 뺌':''}</small></span>${d?`<button data-a="undo" data-v="${esc(i.key)}">완료 취소</button>`:i.base?`<button data-a="skip" data-v="${esc(i.key)}">${s?'다시 넣기':'오늘만 빼기'}</button>`:''}</div>`}).join('')||'<p>오늘 미션이 없어요. 날짜·배지에서 외출 날 미션을 골라 주세요.</p>'}`)},
