@@ -1,0 +1,17 @@
+{
+ "name": "지훈이의 모험",
+ "short_name": "지훈이의 모험",
+ "id": "./index.html",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#7fd0f5",
+ "theme_color": "#7fd0f5",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

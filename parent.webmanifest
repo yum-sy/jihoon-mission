@@ -1,0 +1,17 @@
+{
+ "name": "모험 부모 페이지",
+ "short_name": "모험 부모 페이지",
+ "id": "./parent.html",
+ "start_url": "./parent.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#7fd0f5",
+ "theme_color": "#7fd0f5",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
