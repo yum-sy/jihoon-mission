@@ -74,6 +74,11 @@ const badge=(c='gold',off)=>{const[a,b]=off?['#e4e9f2','#cfd7e4']:c==='gold'?['#
 const bcol=d=>d.kind==='w'?'silver':'gold';
 // ---------- 화면
 let slot,touched=0,busy=false;
+// 홈 화면 앱: 일부 iOS는 화면을 상태 표시줄 높이만큼 짧게 잡아 아래에 띠가 남는다. 그 높이를 재서 채운다
+function fit(){const h=document.documentElement;if(KID){const c=getComputedStyle(document.body).getPropertyValue('--sky').trim();h.style.setProperty('--pg',c);let m=$('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}m.content=c}
+ const p=document.createElement('div');p.style.cssText='position:fixed;height:env(safe-area-inset-top);width:0;visibility:hidden';document.body.append(p);const top=p.offsetHeight;p.remove();
+ const S=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=S-innerHeight;h.style.setProperty('--gap',(navigator.standalone&&top>0&&g>0&&Math.abs(g-top)<=3?g:0)+'px')}
+for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>setTimeout(fit,120));
 const nowSlot=()=>{const h=new Date().getHours()+new Date().getMinutes()/60,w=kindOf(T)==='w';if(h<4||h>=(w?20.5:20))return'잠자리';if(w)return h<12?'아침':'귀가';return h<11.5?'아침':h<14?'점심':h<17.5?'오후':'저녁'};
 const show=i=>i.slots.map(s=>s==='어린이집'?'귀가':s);
 function all(){return baseOf(T,day.skip).concat(bonusOf(day,T))}
@@ -86,7 +91,7 @@ function setMon(){const i=day.partner[Math.min(view.stage,day.partner.length-1)]
 function outState(){const kd=kindOf(T),n=day.rounds.length,c=DB.cfg;if(!homeSet(kd).length||n>=c.max)return null;const own=baseOf(T,day.skip).filter(i=>isHome(i.m));if(own.length){const t=own.map(i=>day.done[i.key]?.t).filter(Boolean);if(!t.length)return null;if(!n&&Date.now()-Math.min(...t)<c.cool*6e4)return null}
  if(n&&Date.now()-day.rounds[n-1].t<c.cool*6e4)return null;return{rate:own.length||n?.5:1,again:own.length||n}}
 function card(i){const d=day.done[i.key],m=i.m;return`<div class="cw"><button class="card ${i.base?'':'bonus'} ${d?'done':''}" data-k="${esc(i.key)}" ${d?'aria-disabled="true"':''}><span class="ic">${esc(m.icon)}</span><span class="nm">${MN(m)}</span><span class="mt">${d?K('I did it!','해냈어!'):(i.base?'🍓 ':'🍪 Snack ')+'+'+i.xp+({timer:' ⏱️',race:' ⏱️',parent:' ✋'}[m.how]||'')}</span></button></div>`}
-function render(){const a=all();document.body.dataset.s=slot;$('#bCal').innerHTML=`<span style="width:38px;height:38px">${badge()}</span>${badges()}`;
+function render(){const a=all();document.body.dataset.s=slot;fit();$('#bCal').innerHTML=`<span style="width:38px;height:38px">${badge()}</span>${badges()}`;
  const tabs=SL.filter(s=>a.some(i=>show(i).includes(s))||s===slot);
  $('#tabs').innerHTML=tabs.map(s=>{const l=a.filter(i=>show(i).includes(s)),n=l.filter(i=>!day.done[i.key]).length;return`<button class="tab ${s===slot?'on':''}" data-t="${s}">${SI[s]} <span>${K(SE[s],SN[s]||s)}</span> <em>${!l.length?'':n||'✓'}</em></button>`}).join('');
  const l=a.filter(i=>show(i).includes(slot)),left=l.filter(i=>!day.done[i.key]).length,gs={},one=[];l.forEach(i=>{if(i.m.group&&i.base)(gs[i.m.group]||=[]).push(i);else one.push(i)});
@@ -147,7 +152,7 @@ function dex(){const r={};Object.keys(DB.days).sort().forEach(k=>{const d=DB.day
  const L=PK.leg.slice(0,Math.floor(badges()/30)),a=Object.values(r).reverse(),n=a.filter(x=>x.s===x.c.length-1).length;const o=ov(`<div class="box" style="width:min(860px,100%)"><div class="hd"><h2>${K('My Pokédex · '+n,'내 도감 · 다 키운 친구 '+n)}</h2><button class="ib" data-x aria-label="닫기">✕</button></div><div class="dex">${L.map(i=>`<div style="background:#fff0b8">${im(i)}${PN(i)}<small>${K('Special friend','특별한 친구')}</small></div>`).join('')}${a.map(x=>{const f=x.s===x.c.length-1;return`<div class="${f||x.k===T?'':'zz'}">${im(x.c[x.s])}${PN(x.c[x.s])}<small>${f?'⭐'.repeat(x.c.length):x.k===T?K('Growing','키우는 중'):'💤 '+K('Sleeping','자는 중')}</small></div>`}).join('')}</div></div>`);o.onclick=e=>{if(e.target.closest('[data-x]')||e.target===o)o.remove()}}
 // ---------- 부모 모드
 function gate(){const a=3+(Math.random()*6|0),b=12+(Math.random()*7|0);const o=ov(`<div class="box" style="width:420px"><h2>${K('Grown-ups only','어른만 들어가요')}</h2><p>${a} × ${b} = ?</p><form><input inputmode="numeric" autocomplete="off" aria-label="정답" style="font-size:30px;width:150px;text-align:center;border:3px solid var(--line);border-radius:16px;padding:8px"><br><button class="big">${K('Enter','들어가기')}</button><button type="button" class="big sub">${K('Close','닫기')}</button></form></div>`);o.querySelector('input').focus();o.querySelector('form').onsubmit=e=>{e.preventDefault();if(+o.querySelector('input').value===a*b){o.remove();parent('today')}else o.querySelector('input').value=''};o.querySelector('.sub').onclick=()=>o.remove()}
-const VER=5;
+const VER=6;
 // 배포된 버전을 확인하고, 새것이면 파일을 모두 받은 뒤 다시 연다 (기록은 그대로)
 async function update(){const m=$('#um');m.textContent='확인하는 중…';try{const r=await fetch('sw.js?c='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=+(await r.text()).match(/app-v(\d+)/)[1];if(v<=VER)return m.textContent='이미 최신 버전이에요.';
  m.textContent='새 버전을 받는 중…';const f=['./','index.html','parent.html','app.js','style.css','icon.png'],g=await Promise.all(f.map(u=>fetch(u,{cache:'reload'})));if(g.some(x=>!x.ok))throw 0;if(!(await g[3].clone().text()).includes('VER='+v+';'))return m.textContent='새 버전이 아직 퍼지는 중이에요. 몇 분 뒤에 다시 눌러 주세요.';
